@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Carte complète – Séoul & Corée</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+html,body{height:100%;margin:0}
+#map{height:100%}
+.panel{
+  position:absolute; top:12px; left:12px; z-index:1000;
+  background:rgba(255,255,255,0.95); padding:10px 12px;
+  border-radius:12px; box-shadow:0 6px 18px rgba(0,0,0,0.15);
+  max-width:380px; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+}
+.panel h1{font-size:14px;margin:0 0 6px}
+.panel p{font-size:12px;margin:0;line-height:1.35;color:#333}
+.legend{margin-top:8px; display:grid; grid-template-columns:14px 1fr; gap:6px 10px; align-items:center}
+.dot{width:12px;height:12px;border-radius:50%; display:inline-block; border:2px solid rgba(0,0,0,0.25)}
+.small{opacity:.8;margin-top:6px}
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<div class="panel">
+  <h1>Carte complète (tourisme, restaurants, vie nocturne)</h1>
+  <p>Les points sont géocodés à l’ouverture via Nominatim (OpenStreetMap). Si un point manque, l’adresse peut être ambigüe.</p>
+  <div class="legend">
+    <span class="dot" style="background:#2563eb"></span><span>Tourisme & culture (Séoul)</span>
+    <span class="dot" style="background:#16a34a"></span><span>Restaurants</span>
+    <span class="dot" style="background:#dc2626"></span><span>Vie nocturne</span>
+    <span class="dot" style="background:#f59e0b"></span><span>Hors Séoul</span>
+  </div>
+  <p class="small">Utilise le contrôle en haut à droite pour afficher/masquer des catégories.</p>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const points = [{"category": "Tourisme & culture (Séoul)", "name": "Gyeongbokgung Palace", "address": "Gyeongbokgung Palace, Seoul, South Korea", "description": "Palais principal Joseon. Grand symbole du pouvoir royal. Idéal pour comprendre l’architecture et la hiérarchie.", "color": "#2563eb"}, {"category": "Tourisme & culture (Séoul)", "name": "Changgyeonggung Palace", "address": "Changgyeonggung Palace, Seoul, South Korea", "description": "Palais plus calme, atmosphère jardin. Bon complément/alternative à Gyeongbokgung.", "color": "#2563eb"}, {"category": "Tourisme & culture (Séoul)", "name": "Changdeokgung Palace", "address": "Changdeokgung Palace, Seoul, South Korea", "description": "Palais UNESCO. Intégré à la topographie. Option Secret Garden (Huwon) très forte pédagogiquement.", "color": "#2563eb"}, {"category": "Tourisme & culture (Séoul)", "name": "Bukchon Hanok Village", "address": "Bukchon Hanok Village, Seoul, South Korea", "description": "Quartier de maisons hanok traditionnelles encore habité. Sensibiliser au respect des résidents.", "color": "#2563eb"}, {"category": "Tourisme & culture (Séoul)", "name": "Bongeunsa Temple", "address": "Bongeunsa Temple, Seoul, South Korea", "description": "Temple bouddhiste au cœur de Gangnam, contraste tradition / hyper-modernité.", "color": "#2563eb"}, {"category": "Tourisme & culture (Séoul)", "name": "Starfield Library (COEX)", "address": "Starfield Library, COEX Mall, Seoul, South Korea", "description": "Bibliothèque design dans COEX. Exemple de soft power et d’architecture lifestyle.", "color": "#2563eb"}, {"category": "Tourisme & culture (Séoul)", "name": "Statue Gangnam Style (COEX)", "address": "Gangnam Style Statue, COEX, Seoul, South Korea", "description": "Spot photo K‑pop, marqueur de la mondialisation culturelle coréenne.", "color": "#2563eb"}, {"category": "Tourisme & culture (Séoul)", "name": "N Seoul Tower", "address": "N Seoul Tower, Seoul, South Korea", "description": "Point de vue emblématique sur l’étalement urbain. Accessible via Namsan.", "color": "#2563eb"}, {"category": "Tourisme & culture (Séoul)", "name": "Lotte World Tower (Seoul Sky)", "address": "Seoul Sky, Lotte World Tower, Seoul, South Korea", "description": "Observatoire très moderne et très haut. Lecture de la puissance économique.", "color": "#2563eb"}, {"category": "Tourisme & culture (Séoul)", "name": "War Memorial of Korea", "address": "War Memorial of Korea, Seoul, South Korea", "description": "Comprendre la guerre de Corée, la division, la géopolitique contemporaine.", "color": "#2563eb"}, {"category": "Tourisme & culture (Séoul)", "name": "Bukhansan National Park", "address": "Bukhansan National Park, Seoul, South Korea", "description": "Randonnées et culture du hiking coréen. Très fréquenté par les locaux.", "color": "#2563eb"}, {"category": "Tourisme & culture (Séoul)", "name": "Seoul Forest", "address": "Seoul Forest, Seoul, South Korea", "description": "Grand parc urbain, vie locale. Zone des cerfs.", "color": "#2563eb"}, {"category": "Tourisme & culture (Séoul)", "name": "Olympic Park", "address": "Olympic Park, Seoul, South Korea", "description": "Héritage des JO 1988, sculptures, grandes promenades.", "color": "#2563eb"}, {"category": "Tourisme & culture (Séoul)", "name": "Yeouido Hangang Park", "address": "Yeouido Hangang Park, Seoul, South Korea", "description": "Sociabilité au bord du fleuve Han, pique-niques, vélo, cerisiers au printemps.", "color": "#2563eb"}, {"category": "Tourisme & culture (Séoul)", "name": "Jongmyo Shrine", "address": "Jongmyo Shrine, Seoul, South Korea", "description": "Sanctuaire confucéen UNESCO. Comprendre rites ancestraux et structure morale Joseon.", "color": "#2563eb"}, {"category": "Tourisme & culture (Séoul)", "name": "Seodaemun Prison History Hall", "address": "Seodaemun Prison History Hall, Seoul, South Korea", "description": "Colonisation japonaise, résistance, mémoire nationale. Visite intense mais très instructive.", "color": "#2563eb"}, {"category": "Tourisme & culture (Séoul)", "name": "Tapgol Park", "address": "Tapgol Park, Seoul, South Korea", "description": "Lieu symbolique du mouvement du 1er mars 1919 (indépendance).", "color": "#2563eb"}, {"category": "Tourisme & culture (Séoul)", "name": "Seoul City Wall (Dongdaemun Gate)", "address": "Heunginjimun Gate (Dongdaemun), Seoul, South Korea", "description": "Accès facile à un tronçon emblématique de la muraille de Séoul (Joseon).", "color": "#2563eb"}, {"category": "Tourisme & culture (Séoul)", "name": "Myeongdong Cathedral", "address": "Myeongdong Cathedral, Seoul, South Korea", "description": "Cathédrale (1898). Christianisme, modernisation et mouvements démocratiques.", "color": "#2563eb"}, {"category": "Tourisme & culture (Séoul)", "name": "Insadong", "address": "Insadong-gil, Jongno-gu, Seoul, South Korea", "description": "Quartier artisanal, salons de thé, calligraphie, souvenirs plus traditionnels.", "color": "#2563eb"}, {"category": "Restaurants", "name": "Hansukhwa Bibimbap (bibimbap)", "address": "102, B-1, 5 Dokmak-ro 15-gil, Mapo-gu, Seoul, South Korea", "description": "Bibimbap (bol de riz, légumes, pâte pimentée). Option facile pour un groupe.", "color": "#16a34a"}, {"category": "Restaurants", "name": "Kandasoba Hongdae (ramen/tsukemen)", "address": "51-6 Wausan-ro, Sangsu-dong, Mapo-gu, Seoul, South Korea", "description": "Ramen/tsukemen très populaire. Bon déjeuner rapide à Hongdae/Sangsu.", "color": "#16a34a"}, {"category": "Restaurants", "name": "Gogirang (Korean BBQ)", "address": "12-20, Chungmuro 2-ga, Jung-gu, Seoul, South Korea", "description": "BBQ coréen. Expérience sociale, prévoir du temps (grill à table).", "color": "#16a34a"}, {"category": "Restaurants", "name": "Giku Sushi (sushi)", "address": "35 Yonsei-ro 5da-gil, Seodaemun-gu, Seoul, South Korea", "description": "Sushi/sashimi. Option non coréenne mais très présente à Séoul.", "color": "#16a34a"}, {"category": "Restaurants", "name": "Cochon Tonkatsu (tonkatsu)", "address": "2 Myeongmul 1-gil, Seodaemun-gu, Seoul, South Korea", "description": "Tonkatsu. Très petit, file fréquente. Idéal en sous-groupes.", "color": "#16a34a"}, {"category": "Restaurants", "name": "Goobok Mandu (mandu)", "address": "7 Duteopbawi-ro, Yongsan-gu, Seoul, South Korea", "description": "Mandu (raviolis). Influences sino-coréennes.", "color": "#16a34a"}, {"category": "Restaurants", "name": "Myeongdong Kyoja Main (kalguksu)", "address": "29 Myeongdong 10-gil, Jung-gu, Seoul, South Korea", "description": "Institution. Nouilles kalguksu + mandu. Très efficace pour un déjeuner cadré.", "color": "#16a34a"}, {"category": "Restaurants", "name": "Geu Dongne Tteokbokki Hongdae (tteokbokki)", "address": "14 Wausan-ro 27-gil, Mapo-gu, Seoul, South Korea", "description": "Street food: tteokbokki (gâteaux de riz épicés).", "color": "#16a34a"}, {"category": "Restaurants", "name": "Myeongryun Jinsa Galbi (galbi BBQ, chaîne)", "address": "187 Neungdong-ro 36-gil, Gwangjin-gu, Seoul, South Korea", "description": "BBQ galbi. Chaîne: choisir la branche la plus proche de votre logement.", "color": "#16a34a"}, {"category": "Restaurants", "name": "Burgerry (burgers)", "address": "Sinchon-ro 87-8, Seodaemun-gu, Seoul, South Korea", "description": "Chaîne de burgers coréenne. Option 'pause' pour certains élèves.", "color": "#16a34a"}, {"category": "Vie nocturne", "name": "Mongs (club, commerciale)", "address": "19-3 Wausan-ro 21-gil, Mapo-gu, Seoul, South Korea", "description": "Hongdae. Club musique commerciale, ambiance étudiante.", "color": "#dc2626"}, {"category": "Vie nocturne", "name": "ZigZag Club (EDM/commercial)", "address": "367-10 Seogyo-dong, Mapo-gu, Seoul, South Korea", "description": "Hongdae. EDM/commercial, très grand public.", "color": "#dc2626"}, {"category": "Vie nocturne", "name": "La Rosa (reggaeton/latin)", "address": "11 Wausan-ro 23-gil, Mapo-gu, Seoul, South Korea", "description": "Hongdae. Reggaeton/latin, ambiance festive.", "color": "#dc2626"}, {"category": "Vie nocturne", "name": "Bolero (techno/electro)", "address": "66-4 Itaewon-ro 27ga-gil, Yongsan-gu, Seoul, South Korea", "description": "Itaewon. Techno/electro. Ambiance plus internationale.", "color": "#dc2626"}, {"category": "Vie nocturne", "name": "Ring (techno/electro)", "address": "40-8 Itaewon-ro 27ga-gil, Yongsan-gu, Seoul, South Korea", "description": "Itaewon. Techno/electro.", "color": "#dc2626"}, {"category": "Vie nocturne", "name": "Faust (techno)", "address": "34-6 Itaewon-ro 27ga-gil, Yongsan-gu, Seoul, South Korea", "description": "Itaewon. Techno.", "color": "#dc2626"}, {"category": "Vie nocturne", "name": "Times (Apgujeong) (house/electro chic)", "address": "653 Apgujeong-ro, Gangnam-gu, Seoul, South Korea", "description": "Apgujeong/Gangnam. Plus chic, dress code parfois implicite.", "color": "#dc2626"}, {"category": "Vie nocturne", "name": "Comfort Seoul (café-bar avec vue)", "address": "21 Noksapyeong-daero 46-gil, Yongsan-gu, Seoul, South Korea", "description": "Haebangchon. Début de soirée chill avec vue nocturne.", "color": "#dc2626"}, {"category": "Hors Séoul", "name": "Busan – Jagalchi Fish Market", "address": "Jagalchi Market, Busan, South Korea", "description": "Grand marché aux poissons: culture maritime et cuisine locale.", "color": "#f59e0b"}, {"category": "Hors Séoul", "name": "Busan – Haedong Yonggungsa Temple", "address": "Haedong Yonggungsa Temple, Busan, South Korea", "description": "Temple côtier spectaculaire: spiritualité + océan.", "color": "#f59e0b"}, {"category": "Hors Séoul", "name": "Busan – Gamcheon Culture Village", "address": "Gamcheon Culture Village, Busan, South Korea", "description": "Village coloré réhabilité: urbanisme populaire + art.", "color": "#f59e0b"}, {"category": "Hors Séoul", "name": "Gyeongju – Bulguksa Temple", "address": "Bulguksa Temple, Gyeongju, South Korea", "description": "Site UNESCO majeur du royaume de Silla, bouddhisme d’État.", "color": "#f59e0b"}, {"category": "Hors Séoul", "name": "Gyeongju – Seokguram Grotto", "address": "Seokguram Grotto, Gyeongju, South Korea", "description": "Bouddha en granit, chef-d’œuvre classique (UNESCO).", "color": "#f59e0b"}, {"category": "Hors Séoul", "name": "Gyeongju – Daereungwon Tomb Complex", "address": "Daereungwon Tomb Complex, Gyeongju, South Korea", "description": "Tumuli royaux: pouvoir, rites funéraires, paysage historique.", "color": "#f59e0b"}, {"category": "Hors Séoul", "name": "Jeonju – Hanok Village", "address": "Jeonju Hanok Village, Jeonju-si, South Korea", "description": "Village hanok vivant + street food. Capitale 'food' populaire.", "color": "#f59e0b"}, {"category": "Hors Séoul", "name": "Andong – Hahoe Folk Village", "address": "Hahoe Folk Village, Andong, South Korea", "description": "Village UNESCO confucéen: organisation sociale et culture des masques.", "color": "#f59e0b"}, {"category": "Hors Séoul", "name": "Jeju – Seongsan Ilchulbong", "address": "Seongsan Ilchulbong, Jeju-si, South Korea", "description": "Cratère volcanique emblématique (UNESCO).", "color": "#f59e0b"}, {"category": "Hors Séoul", "name": "Jeju – Hallasan National Park", "address": "Hallasan National Park, Jeju-si, South Korea", "description": "Volcan central, randonnées et paysages volcaniques.", "color": "#f59e0b"}];
+
+const map = L.map('map').setView([37.5665,126.9780], 12);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19,
+  attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
+
+// Layer groups
+const layers = {};
+for (const p of points) {
+  if (!layers[p.category]) layers[p.category] = L.layerGroup().addTo(map);
+}
+
+function markerStyle(color) {
+  return {
+    radius: 7,
+    color: 'rgba(0,0,0,0.35)',
+    weight: 2,
+    fillColor: color,
+    fillOpacity: 0.95
+  };
+}
+
+async function geocode(address) {
+  const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(address);
+  const resp = await fetch(url, { headers: { 'Accept': 'application/json' }});
+  if (!resp.ok) return null;
+  const data = await resp.json();
+  if (!data || !data.length) return null;
+  return { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon) };
+}
+
+(async () => {
+  const bounds = [];
+  for (const p of points) {
+    try {
+      const r = await geocode(p.address);
+      if (!r) continue;
+
+      const popup =
+        '<div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:280px">' +
+        '<div style="font-weight:700;margin-bottom:4px">' + p.name + '</div>' +
+        '<div style="font-size:12px;opacity:.9;margin-bottom:6px"><em>' + p.category + '</em></div>' +
+        '<div style="font-size:12px;margin-bottom:6px">' + p.description + '</div>' +
+        '<div style="font-size:11px;opacity:.8">' + p.address + '</div>' +
+        '</div>';
+
+      L.circleMarker([r.lat, r.lon], markerStyle(p.color))
+        .addTo(layers[p.category])
+        .bindPopup(popup);
+
+      bounds.push([r.lat, r.lon]);
+    } catch(e) {
+      console.warn('Geocode failed:', p.address);
+    }
+  }
+
+  L.control.layers(null, layers, { collapsed: false }).addTo(map);
+
+  if (bounds.length) map.fitBounds(bounds, { padding: [30, 30] });
+})();
+</script>
+</body>
+</html>
